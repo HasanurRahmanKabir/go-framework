@@ -191,7 +191,9 @@ func (e *Email) HasBCC(email string) bool {
 
 func contains(addresses []Address, email string) bool {
 	email = Address{Email: email}.ascii().Email
-	return slices.ContainsFunc(addresses, func(a Address) bool { return strings.EqualFold(a.Email, email) })
+	return slices.ContainsFunc(addresses, func(a Address) bool {
+		return strings.EqualFold(a.ascii().Email, email)
+	})
 }
 
 func (e *Email) recipients() int {
