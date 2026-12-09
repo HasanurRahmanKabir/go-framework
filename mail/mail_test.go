@@ -621,4 +621,23 @@ func TestTheLogTransportLogsTheHTMLBodyOnlyAtDebug(t *testing.T) {
 			t.Errorf("at %s, the log shows the HTML body: %v, want %v:\n%s", level, shown, level == slog.LevelDebug, logged.String())
 		}
 	}
+	
+}
+
+func TestHasToNormalizesStoredInternationalDomains(t *testing.T) {
+	email := &mail.Email{
+		To:  []mail.Address{{Email: "taylor@bücher.de"}},
+		CC:  []mail.Address{{Email: "sales@bücher.de"}},
+		BCC: []mail.Address{{Email: "audit@bücher.de"}},
+	}
+
+	if !email.HasTo("taylor@bücher.de") || !email.HasTo("taylor@xn--bcher-kva.de") || !email.HasTo("TAYLOR@bücher.de") {
+		t.Fatalf("HasTo failed for unicode To addresses: %+v", email.To)
+	}
+	if !email.HasCC("sales@bücher.de") || !email.HasCC("sales@xn--bcher-kva.de") {
+		t.Fatalf("HasCC failed for unicode CC addresses: %+v", email.CC)
+	}
+	if !email.HasBCC("audit@bücher.de") || !email.HasBCC("audit@xn--bcher-kva.de") {
+		t.Fatalf("HasBCC failed for unicode BCC addresses: %+v", email.BCC)
+	}
 }
